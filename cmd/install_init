@@ -1,2 +1,12 @@
 #!/bin/bash
+
+# 恢复上一次卸载时保留的配置（保留数据流程）。
+CONF_DIR="${TRIM_APPDEST}/qBittorrent_conf"
+KEEP_DIR="${TRIM_PKGVAR}/qBittorrent_conf-keep"
+
+if [ -d "$KEEP_DIR" ] && [ ! -d "$CONF_DIR" ]; then
+  mv "$KEEP_DIR" "$CONF_DIR"
+  chown -R qbittorrent:qbittorrent "$CONF_DIR" 2>/dev/null || chown -R root:root "$CONF_DIR" 2>/dev/null || true
+fi
+
 exit 0

@@ -1,2 +1,23 @@
 #!/bin/bash
+
+# Stop qB before uninstall proceeds.
+pkill -f 'qbittorrent[-]nox' 2>/dev/null || true
+sleep 1
+
+# qBittorrent_conf lives INSIDE the app dir, which the uninstall removes.
+# 数据保留：把整个 conf 目录搬到 TRIM_PKGVAR（@appdata，卸载后仍存在）；
+# 下次安装时 install_init 会自动搬回。选择删除则彻底清除。
+CONF_DIR="${TRIM_APPDEST}/qBittorrent_conf"
+KEEP_DIR="${TRIM_PKGVAR}/qBittorrent_conf-keep"
+
+if [ "${wizard_keep_data:-keep}" = "delete" ]; then
+  rm -rf "$CONF_DIR" "$KEEP_DIR" 2>/dev/null || true
+  rm -rf "${TRIM_PKGVAR}" 2>/dev/null || true
+else
+  rm -rf "$KEEP_DIR" 2>/dev/null || true
+  if [ -d "$CONF_DIR" ]; then
+    mv "$CONF_DIR" "$KEEP_DIR"
+  fi
+fi
+
 exit 0
